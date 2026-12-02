@@ -155,6 +155,12 @@ ensure_ffmpeg arm64-ios-simulator "${KRKR_INSTALLED_ROOT}/simulator"
 # libffi, ...) from mikage/vcpkg.json. Its triplets are KiriKiri's plus a
 # cross-build host for libffi.
 RENPY_INSTALLED_ROOT="${PROJECT_DIR}/build/renpy-vcpkg-installed"
+# The pinned vcpkg baseline still records kubazip 0.3.14 with the SHA512 that
+# GitHub served before it changed how it generates source archives, so the
+# download now aborts with "had an unexpected hash". Repin that single port to
+# 0.3.15 (whose recorded hash does match the live archive) through an overlay,
+# leaving the shared baseline every other port resolves against untouched.
+RENPY_OVERLAY_PORTS="${PROJECT_DIR}/ci/overlay-ports"
 install_deps() {
     local triplet="$1"
     local installed_dir="$2"
@@ -162,6 +168,7 @@ install_deps() {
     "${VCPKG_ROOT}/vcpkg" install \
         --x-manifest-root="${MIKAGE_DIR}" \
         --x-install-root="${installed_dir}" \
+        --overlay-ports="${RENPY_OVERLAY_PORTS}" \
         --overlay-triplets="${MIKAGE_DIR}/triplets" \
         --triplet="${triplet}"
 }
